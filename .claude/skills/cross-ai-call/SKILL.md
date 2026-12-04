@@ -8,7 +8,7 @@ description: ユーザーが他 AI(Codex / Claude Code / Cursor)の直接呼び�
 
 # 他 AI の直接呼び出し(cross-ai-call)
 
-正本は `../ai-workspace-rules/docs/design/20260930-cross-ai-invoke.md`(承認済み。案 C)。本スキルは `AGENTS.md` §6 の「他 AI の呼び出し」の手順であり、矛盾したら正本と §6 が優先する。レビューの記録は `review-round` スキルに従う。
+正本は `../ai-workspace-rules/docs/design/20260930-cross-ai-invoke.md`(承認済み。案 C)。本スキルは `AGENTS.md` §6 の「他 AI の呼び出し」の手順であり、矛盾したら正本と §6 が優先する。レビューの記録は `review-handoff` スキル(依頼と回答は1ファイル)に従う。`review-round` が配布されたリポジトリで台帳が要る場合は `review-round` に従う。
 
 ## Orca との適用境界
 
@@ -47,7 +47,7 @@ description: ユーザーが他 AI(Codex / Claude Code / Cursor)の直接呼び�
 ## 依頼文の作り方(本文を同梱する)
 
 - 呼ばれる側は依頼文だけで答える。判定対象や関連ファイルをパスで渡さず、中身を同梱する。
-- 他 AI レビューでは、`review-round` の `pack` が出した依頼文、判定対象の本文(`rN-subject.md`)、根拠になる関連箇所の抜粋(ファイル:行つき)、呼び出し側の実測値(`git rev-parse HEAD`・`git status --porcelain` など)を 1 つのファイルに束ね、`reviews/<件名>/rN-bundle-<reviewer>.md` に置く。
+- 他 AI レビューでは、依頼文(`review-handoff` の1ファイルの `## あなたへの依頼`。`review-round` では `pack` が出した依頼文)、判定対象の本文(`review-round` では `rN-subject.md`)、根拠になる関連箇所の抜粋(ファイル:行つき)、呼び出し側の実測値(`git rev-parse HEAD`・`git status --porcelain` など)を 1 つのファイルに束ね、`reviews/` に置く(`review-round` では `reviews/<件名>/rN-bundle-<reviewer>.md`)。
 - 束ねたファイルの冒頭に次を書く。
   - 受け手はファイルを読めず、コマンドも実行できない。同梱した本文と抜粋だけで判定する。
   - 呼び出し側が渡した実測と、受け手自身の推測を分けて書く。
@@ -75,7 +75,7 @@ description: ユーザーが他 AI(Codex / Claude Code / Cursor)の直接呼び�
 
 ## 原文の保存と連鎖
 
-- 返ってきた原文は加工せずにファイルへ保存する。他 AI レビューは `review-round` の `recv` で登録する。保存したら一時フォルダを消す。
+- 返ってきた原文は加工せずにファイルへ保存する。他 AI レビューは、`review-handoff` の1ファイルの `## レビュー結果` に原文のまま追記する(`review-round` では `recv` で登録する)。保存したら一時フォルダを消す。
 - 呼ばれた AI には別の AI を呼ばせない。返答に「別の AI の意見が要る」とあれば、ユーザーと対話している AI がそれを示し、改めて承認を得て自分で呼ぶ。
 
 ## 呼び出し側の確認設定(仕組みの歯止め)
@@ -96,4 +96,4 @@ description: ユーザーが他 AI(Codex / Claude Code / Cursor)の直接呼び�
 - 承認なしに呼ぶ。承認を次の回へ持ち越す。
 - API キーや従量課金に切り替わる起動方法を使う。
 - 呼ばれる側に書き込み・シェル・他 AI の呼び出しを許す起動形を使う(Cursor の `-p` を `--mode` なしで使う、`--force`・`--yolo`、Codex の `danger-full-access`・`--dangerously-bypass-approvals-and-sandbox` など)。
-- 呼ばれた AI の返答を額面で受ける(レビューは `review-round` の手順で実物と照合する)。
+- 呼ばれた AI の返答を額面で受ける(レビューは `review-handoff` または `review-round` の手順で実物と照合する)。
