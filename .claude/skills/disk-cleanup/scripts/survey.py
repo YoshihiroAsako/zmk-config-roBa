@@ -114,7 +114,36 @@ def add_path(rows, path, label, note, cutoff):
     rows.append((size, newest, label, path, note))
 
 
+def scan_mac(rows, cutoff):
+    """macOS: temporary folders are managed by the system, so they are not listed."""
+    home = os.path.expanduser("~")
+    caches = os.path.join(home, "Library", "Caches")
+    for path, note in (
+        (os.path.join(home, ".npm", "_cacache"), "npm cache clean --force"),
+        (os.path.join(home, ".cache", "uv"), "uv cache clean"),
+        (os.path.join(caches, "pip"), "pip3 cache purge"),
+        (os.path.join(caches, "Homebrew"), "brew cleanup --prune=all"),
+        (os.path.join(caches, "CocoaPods"), "pod cache clean --all"),
+    ):
+        add_path(rows, path, "CANDIDATE", note, float("inf"))
+    derived = os.path.join(home, "Library", "Developer", "Xcode", "DerivedData")
+    add_path(rows, derived, "CANDIDATE", "Xcode build output (close Xcode first)", cutoff)
+    scan_cursor(rows, os.path.join(home, "Library", "Application Support", "Cursor", "CachedData"), cutoff)
+    add_path(rows, os.path.join(home, ".Trash"), "CHECK", "empty only with approval (may be unreadable without permission)", 0)
+    add_path(rows, os.path.join(home, "Downloads"), "INFO", "user files: never propose", 0)
+
+
+def scan_cursor(rows, cached, cutoff):
+    if os.path.isdir(cached):
+        dirs = sorted((e for e in os.scandir(cached) if e.is_dir()), key=lambda e: e.stat().st_mtime, reverse=True)
+        for e in dirs[2:]:
+            add_path(rows, e.path, "CANDIDATE", "old Cursor version data (newest 2 kept)", cutoff)
+
+
 def scan_pc(rows, cutoff):
+    if sys.platform == "darwin":
+        scan_mac(rows, cutoff)
+        return
     home = os.path.expanduser("~")
     local = os.environ.get("LOCALAPPDATA", os.path.join(home, "AppData", "Local"))
     roaming = os.environ.get("APPDATA", os.path.join(home, "AppData", "Roaming"))
@@ -150,11 +179,7 @@ def scan_pc(rows, cutoff):
         for e in prev[1:]:
             add_path(rows, e.path, "CANDIDATE", "old Codex runtime (newest backup kept)", cutoff)
 
-    cached = os.path.join(roaming, "Cursor", "CachedData")
-    if os.path.isdir(cached):
-        dirs = sorted((e for e in os.scandir(cached) if e.is_dir()), key=lambda e: e.stat().st_mtime, reverse=True)
-        for e in dirs[2:]:
-            add_path(rows, e.path, "CANDIDATE", "old Cursor version data (newest 2 kept)", cutoff)
+    scan_cursor(rows, os.path.join(roaming, "Cursor", "CachedData"), cutoff)
 
     add_path(rows, "C:\\$Recycle.Bin", "CHECK", "empty only with approval: Clear-RecycleBin -DriveLetter C -Force", 0)
     vm = os.path.join(local, "Packages", "Claude_pzs8sxrjxfjjc", "LocalCache", "Roaming", "Claude", "vm_bundles")

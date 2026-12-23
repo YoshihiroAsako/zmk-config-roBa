@@ -84,7 +84,7 @@ description: ユーザーが他 AI(Codex / Claude Code / Cursor)の直接呼び�
 
 | 呼び出し側 | 設定 |
 |---|---|
-| Claude Code | `~/.claude/settings.json` の `permissions.ask` に `Bash(codex *)`・`Bash(cursor-agent *)`・`Bash(agent *)` と、同じ形の `PowerShell(...)`。明示的な ask ルールは bypass モードでも確認を出す(公式 permission-modes) |
+| Claude Code | `~/.claude/settings.json` の `permissions.ask` に `Bash(codex *)`・`Bash(cursor-agent *)`・`Bash(agent *)` と、Windows では同じ形の `PowerShell(...)`。明示的な ask ルールは bypass モードでも確認を出す(公式 permission-modes) |
 | Codex | `~/.codex/rules/default.rules` に `prefix_rule(pattern=["claude"], decision="prompt")` など。bash 系の包みは中のコマンドまで照合する(公式 rules)。**PowerShell 経由の呼び出しには効かない**(2026-09-30 の試験) |
 | Cursor | CLI は `~/.cursor/cli-config.json` の `allow` に他の CLI を載せない。**Orca の管理下では、Orca のフックが常に許可を返すため確認は出ない**(2026-09-30 の試験。IDE・CLI とも) |
 

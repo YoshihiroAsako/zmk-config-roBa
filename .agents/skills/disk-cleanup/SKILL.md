@@ -28,7 +28,7 @@ description: PCの空き容量を作るため、作り直せる・再ダウン�
 ## 手順
 
 1. **空きを測り、候補を出す。** リポジトリ直下で実行する(スクリプトは本スキルのフォルダの `scripts/survey.py`。配布先では `.claude/skills/disk-cleanup/scripts/survey.py`)。
-   `python -I <スキルのフォルダ>/scripts/survey.py --root .. --pc`
+   `python -I <スキルのフォルダ>/scripts/survey.py --root .. --pc`(macOS は `python3`)
    出力の区分: CANDIDATE(候補)/ CHECK(要確認)/ RECENT(作業中の可能性。外す)/ TRACKED(Git の対象。外す)/ INFO(参考。外す)。
 2. **要確認を確かめる。**
    - `dist`・`build`・`out`: 作り直せる手順(ビルドのコマンド)があるか、公開・提出物として手で置いたものでないかを確かめる。
@@ -40,10 +40,10 @@ description: PCの空き容量を作るため、作り直せる・再ダウン�
    - 残すもの: 大きいが消さないものと理由。
    - 合計の見込みと、回答の例(「A+B2」)。
 4. **承認されたものだけ消す。** 消す直前に、対象のフォルダを使っているプログラムが無いかを確かめる(コマンドラインにパスを含むプロセス)。消し方:
-   - ダウンロードの控えは各ツールのコマンド: `npm cache clean --force`、`uv cache clean`、`pip cache purge`。
+   - ダウンロードの控えは各ツールのコマンド: `npm cache clean --force`、`uv cache clean`、`pip cache purge`(macOS は `pip3`)、`brew cleanup --prune=all`、`pod cache clean --all`。
    - Rust の `target` は `debug`・`release` だけを消し、ほかのフォルダ(ダウンロードした部品等)は残す。
    - それ以外はフォルダごと削除する。使用中で消せないものは飛ばし、件数を報告する(無理に消さない・プロセスを止めない)。
-   - 一時フォルダは、36時間以上前の項目だけ。AI の作業用フォルダ(`Temp\claude` 等)は消さない。
+   - 一時フォルダは、36時間以上前の項目だけ。AI の作業用フォルダ(`Temp\claude` 等)は消さない。macOS の一時フォルダはシステムが管理するため対象にしない。
 5. **空きを測り直し、記録する。** `ai-workspace-rules/Archive.md` に「容量の整理」の項を足す(日付、削除前後の空き、消したもの、残したもの、消せなかったもの)。`ai-workspace-rules/NextAction.md` の定期項目の次回の日付を30日後に更新する。他のリポジトリから使ったときも記録先は同じ(複数リポジトリにまたがる作業の記録先。GitHub フォルダの `AGENTS.md`)。
 6. **報告する。** 空きの増加、消せなかったもの、消したことで次回の作業に要るもの(部品の入れ直しのコマンド等)を書く。
 
