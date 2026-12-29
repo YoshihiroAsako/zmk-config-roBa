@@ -1,6 +1,6 @@
 ---
 name: cross-ai-call
-description: ユーザーが他 AI(Codex / Claude Code / Cursor)の直接呼び出しや直接レビューを依頼したときに使用する。各呼び出しの承認・サブスク内確認・ツール制限・原文保存を扱う。起案時の design-doc 案Fを除き、他 AI の利用を自発提案しない。
+description: 端末のコマンド(CLI)で他 AI(Codex / Claude Code / Cursor)を直接呼び出すときに使用する。T3 Code の中で任せるときは ai-delegation を使う。各呼び出しの承認・サブスク内確認・ツール制限・原文保存を扱う。起案時の design-doc 案Fを除き、他 AI の利用を自発提案しない。
 ---
 
 <!-- 配布物。編集は必ず原本(ai-workspace-rules/skills/cross-ai-call)側で行い、
@@ -10,7 +10,9 @@ description: ユーザーが他 AI(Codex / Claude Code / Cursor)の直接呼び�
 
 正本は `../ai-workspace-rules/docs/design/20260930-cross-ai-invoke.md`(承認済み。案 C)。本スキルは `AGENTS.md` §6 の「他 AI の呼び出し」の手順であり、矛盾したら正本と §6 が優先する。レビューの記録は `review-handoff` スキル(依頼と回答は1ファイル)に従う。`review-round` が配布されたリポジトリで台帳が要る場合は `review-round` に従う。
 
-## Orca との適用境界
+## ほかの経路との境界
+
+T3 Code の委任機能で別モデル・他 AI に任せるときは、本スキルではなく `ai-delegation` に従う(2026-12-29。1回ごとの承認ではなく、分担案1件ごとの承認)。T3 Code の中では、端末のコマンドで他 AI を呼ばない。本スキルの「呼ばれる側にできる AI」の合否は、端末からの直接呼び出しだけに適用する。
 
 本スキルは他 AI の CLI を**直接**呼び、同梱した依頼文だけへの意見を得る経路である。`orca orchestration` で同じ AI または他 AI をワーカーとして起動し、作業場所のファイルを読ませて仕事を委譲する経路は、ユーザーが承認した具体的な Run 計画と `orca-orchestration-run` スキルに従う。Orca の Run 承認を本スキルの1回ごとの承認へ流用せず、本スキルの Claude Code だけを呼ばれる側とする合否を Orca ワーカーの資格判定へ流用しない。Orca を依頼された際の起動前の AI 候補提示は同スキルの範囲で行い、ユーザーが頼んでいない意見照会・レビューや次の回は提案しない。
 
