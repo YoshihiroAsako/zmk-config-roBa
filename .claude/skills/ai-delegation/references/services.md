@@ -29,7 +29,7 @@ T3 Code の接続名ごとに、サブスクでのログインか(AI が Mac で
 - 調査・一覧作り: Gemini Helium / low
 - Gemini Hydrogen は、Helium が使えないとき。Gemini Carbon は、Neon と別の上位モデルで比べたいとき
 - `Orchestrator (Neon)`: チャットのモデルとして選ぶと、計画は Neon、実行は Helium が自動で受け持つ。Antigravity だけで設計と実装を分けるなら、これが最も手軽
-- Gemini の各モデルは同じ使用量の枠を分け合う。Antigravity の中の Claude は、本人が指定したときだけ使う
+- Gemini の各モデルは同じ使用量の枠を分け合う。Antigravity の中にも Claude(Opus 5.5 / Sonnet 5.5、エフォート low〜high)がある。Antigravity から Claude を呼ぶときは、Claude サブスク枠(`claudeAgent`: Opus 5.6 / Sonnet 5.6 / Haiku 5.5 等)と Antigravity 枠内の Claude(`antigravity`: Opus 5.5 / Sonnet 5.5)のどちらを使うか必ず事前に確認し、本人が選んだ枠を使う
 
 ## Codex(ChatGPT)
 
@@ -60,3 +60,4 @@ Plus に戻り、一覧に出てきたとき:
 
 - 同じサービスの中で分けても、使う枠は同じ。軽いモデルに回すと、同じ枠が長くもつ見込み。
 - 別の枠を使えるのは、他社の AI に渡したときだけ。
+- Antigravity から Claude を呼ぶ場合、`claudeAgent` を選ぶと Claude サブスクの別枠を使い、`antigravity` を選ぶと Antigravity 側の枠を使う。
